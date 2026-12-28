@@ -1,4 +1,4 @@
-import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 abstract class SupabaseRemoteDataSource {
@@ -749,7 +749,7 @@ class SupabaseRemoteDataSourceImpl implements SupabaseRemoteDataSource {
       if (status != null &&
           status.trim().isNotEmpty &&
           status.toLowerCase() != 'semua status') {
-        query = query.eq('status', status.toLowerCase());
+        query = query.ilike('status', status.trim());
       }
 
       query = query.order('created_at', ascending: false);
@@ -761,22 +761,9 @@ class SupabaseRemoteDataSourceImpl implements SupabaseRemoteDataSource {
 
       final response = await query;
       return List<Map<String, dynamic>>.from(response);
-    } catch (_) {
-      try {
-        dynamic query = supabaseClient
-            .from('submissions')
-            .select()
-            .isFilter('deleted_at', null);
-        if (page != null && pageSize != null) {
-          final from = page * pageSize;
-          final to = from + pageSize - 1;
-          query = query.range(from, to);
-        }
-        final response = await query;
-        return List<Map<String, dynamic>>.from(response);
-      } catch (_) {
-        return [];
-      }
+    } catch (e) {
+      debugPrint('SupabaseRemoteDataSource.getSubmissions error: $e');
+      rethrow;
     }
   }
 
@@ -789,7 +776,8 @@ class SupabaseRemoteDataSourceImpl implements SupabaseRemoteDataSource {
           .eq('id', id)
           .maybeSingle();
       return response;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('SupabaseRemoteDataSource.getSubmissionById error: $e');
       return null;
     }
   }
@@ -804,11 +792,12 @@ class SupabaseRemoteDataSourceImpl implements SupabaseRemoteDataSource {
       if (status != null &&
           status.trim().isNotEmpty &&
           status.toLowerCase() != 'semua status') {
-        query = query.eq('status', status.toLowerCase());
+        query = query.ilike('status', status.trim());
       }
       final count = await query;
       return count;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('SupabaseRemoteDataSource.getSubmissionsCount error: $e');
       try {
         var query = supabaseClient
             .from('submissions')
@@ -817,11 +806,12 @@ class SupabaseRemoteDataSourceImpl implements SupabaseRemoteDataSource {
         if (status != null &&
             status.trim().isNotEmpty &&
             status.toLowerCase() != 'semua status') {
-          query = query.eq('status', status.toLowerCase());
+          query = query.ilike('status', status.trim());
         }
         final res = await query;
         return res.length;
-      } catch (_) {
+      } catch (fallbackError) {
+        debugPrint('SupabaseRemoteDataSource.getSubmissionsCount fallback error: $fallbackError');
         return 0;
       }
     }
@@ -837,23 +827,15 @@ class SupabaseRemoteDataSourceImpl implements SupabaseRemoteDataSource {
     try {
       final response = await supabaseClient
           .from('submissions')
-          .select('id, sender_name, email, synopsis, pdf_document_url, status, created_at')
+          .select('id, senderName, email, synopsis, pdfDocumentUrl, status, created_at, whatsapp, title, genre')
           .isFilter('deleted_at', null)
-          .eq('status', 'pending')
+          .ilike('status', 'pending')
           .order('created_at', ascending: false)
           .limit(limit);
       return List<Map<String, dynamic>>.from(response);
-    } catch (_) {
-      try {
-        final response = await supabaseClient
-            .from('submissions')
-            .select()
-            .isFilter('deleted_at', null)
-            .limit(limit);
-        return List<Map<String, dynamic>>.from(response);
-      } catch (_) {
-        return [];
-      }
+    } catch (e) {
+      debugPrint('SupabaseRemoteDataSource.getRecentUnreviewedSubmissions error: $e');
+      rethrow;
     }
   }
 
@@ -886,8 +868,8 @@ class SupabaseRemoteDataSourceImpl implements SupabaseRemoteDataSource {
       try {
         final submission = await supabaseClient.from('submissions').select().eq('id', id).maybeSingle();
         if (submission != null) {
-          final pdfUrl = submission['pdf_document_url'] ??
-              submission['pdfDocumentUrl'] ??
+          final pdfUrl = submission['pdfDocumentUrl'] ??
+              submission['pdf_document_url'] ??
               submission['pdf_url'] ??
               submission['file_url'];
           await _deleteStorageFile('naskah', pdfUrl?.toString());
@@ -921,8 +903,8 @@ class SupabaseRemoteDataSourceImpl implements SupabaseRemoteDataSource {
       try {
         final submission = await supabaseClient.from('submissions').select().eq('id', id).maybeSingle();
         if (submission != null) {
-          final pdfUrl = submission['pdf_document_url'] ??
-              submission['pdfDocumentUrl'] ??
+          final pdfUrl = submission['pdfDocumentUrl'] ??
+              submission['pdf_document_url'] ??
               submission['pdf_url'] ??
               submission['file_url'];
           await _deleteStorageFile('naskah', pdfUrl?.toString());

@@ -4,6 +4,7 @@ class Submission {
   final String email;
   final String phone;
   final String title;
+  final String genre;
   final String synopsis;
   final String pdfDocumentUrl;
   final String paymentProofUrl;
@@ -17,6 +18,7 @@ class Submission {
     required this.email,
     this.phone = '',
     this.title = '',
+    this.genre = '',
     required this.synopsis,
     required this.pdfDocumentUrl,
     this.paymentProofUrl = '',

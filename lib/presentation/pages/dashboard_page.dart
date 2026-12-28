@@ -964,20 +964,36 @@ class DashboardPage extends StatelessWidget {
                               style: const TextStyle(fontSize: 10.5, color: AppTheme.textMuted),
                             ),
                             const SizedBox(height: 4),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: Colors.orange.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: const Text(
-                                'PENDING',
-                                style: TextStyle(
-                                  fontSize: 9.5,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.orange,
-                                ),
-                              ),
+                            Builder(
+                              builder: (_) {
+                                final normalizedStatus = sub.status.toLowerCase();
+                                final Color badgeColor;
+                                if (normalizedStatus == 'diterima' ||
+                                    normalizedStatus == 'accepted' ||
+                                    normalizedStatus == 'approved') {
+                                  badgeColor = const Color(0xFF10B981);
+                                } else if (normalizedStatus == 'ditolak' ||
+                                    normalizedStatus == 'rejected') {
+                                  badgeColor = Colors.redAccent;
+                                } else {
+                                  badgeColor = Colors.orange;
+                                }
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: badgeColor.withValues(alpha: 0.12),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    sub.status.toUpperCase(),
+                                    style: TextStyle(
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: badgeColor,
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
                           ],
                         ),

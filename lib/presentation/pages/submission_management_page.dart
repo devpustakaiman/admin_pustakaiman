@@ -51,7 +51,7 @@ class SubmissionManagementPage extends StatelessWidget {
       },
       itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
         const PopupMenuItem<String>(
-          value: 'DITERIMA',
+          value: 'diterima',
           child: Row(
             children: [
               Icon(LucideIcons.checkCircle, color: Color(0xFF10B981), size: 16),
@@ -61,7 +61,7 @@ class SubmissionManagementPage extends StatelessWidget {
           ),
         ),
         const PopupMenuItem<String>(
-          value: 'DITOLAK',
+          value: 'ditolak',
           child: Row(
             children: [
               Icon(LucideIcons.xCircle, color: Colors.redAccent, size: 16),
@@ -71,7 +71,7 @@ class SubmissionManagementPage extends StatelessWidget {
           ),
         ),
         const PopupMenuItem<String>(
-          value: 'PENDING',
+          value: 'pending',
           child: Row(
             children: [
               Icon(LucideIcons.clock, color: Colors.orangeAccent, size: 16),
@@ -363,23 +363,57 @@ class SubmissionManagementPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (submission.title.isNotEmpty) ...[
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: AppTheme.primaryColor.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          'Judul Naskah: ${submission.title}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.primaryColor,
-                          ),
-                        ),
+                    if (submission.title.isNotEmpty || submission.genre.isNotEmpty) ...[
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (submission.title.isNotEmpty)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: AppTheme.primaryColor.withValues(alpha: 0.08),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                'Judul Naskah: ${submission.title}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.primaryColor,
+                                ),
+                              ),
+                            ),
+                          if (submission.genre.isNotEmpty)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: Colors.indigo.withValues(alpha: 0.08),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: Colors.indigo.withValues(alpha: 0.2),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(LucideIcons.tag, size: 12, color: Colors.indigo),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    submission.genre,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.indigo,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
                       ),
                       const SizedBox(height: 10),
                     ],

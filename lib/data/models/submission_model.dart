@@ -7,6 +7,7 @@ class SubmissionModel extends Submission {
     required super.email,
     super.phone = '',
     super.title = '',
+    super.genre = '',
     required super.synopsis,
     required super.pdfDocumentUrl,
     super.paymentProofUrl = '',
@@ -34,8 +35,8 @@ class SubmissionModel extends Submission {
       return null;
     }
 
-    final parsedPhone = json['phone']?.toString() ??
-        json['whatsapp']?.toString() ??
+    final parsedPhone = json['whatsapp']?.toString() ??
+        json['phone']?.toString() ??
         json['no_wa']?.toString() ??
         json['phone_number']?.toString() ??
         json['whatsapp_number']?.toString() ??
@@ -49,6 +50,8 @@ class SubmissionModel extends Submission {
         json['judul']?.toString() ??
         '';
 
+    final parsedGenre = json['genre']?.toString() ?? '';
+
     final parsedPaymentProof = json['payment_proof_url']?.toString() ??
         json['paymentProofUrl']?.toString() ??
         json['bukti_transfer_url']?.toString() ??
@@ -59,8 +62,8 @@ class SubmissionModel extends Submission {
 
     return SubmissionModel(
       id: json['id']?.toString() ?? '',
-      senderName: json['sender_name']?.toString() ??
-          json['senderName']?.toString() ??
+      senderName: json['senderName']?.toString() ??
+          json['sender_name']?.toString() ??
           json['name']?.toString() ??
           json['author_name']?.toString() ??
           json['nama_penulis']?.toString() ??
@@ -70,12 +73,13 @@ class SubmissionModel extends Submission {
           '-',
       phone: parsedPhone,
       title: parsedTitle,
+      genre: parsedGenre,
       synopsis: json['synopsis']?.toString() ??
           json['description']?.toString() ??
           json['sinopsis']?.toString() ??
           '',
-      pdfDocumentUrl: json['pdf_document_url']?.toString() ??
-          json['pdfDocumentUrl']?.toString() ??
+      pdfDocumentUrl: json['pdfDocumentUrl']?.toString() ??
+          json['pdf_document_url']?.toString() ??
           json['pdf_url']?.toString() ??
           json['file_url']?.toString() ??
           json['document_url']?.toString() ??
@@ -91,13 +95,13 @@ class SubmissionModel extends Submission {
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{
       'id': id,
-      'sender_name': senderName,
+      'senderName': senderName,
       'email': email,
-      'phone': phone,
+      'whatsapp': phone,
       'title': title,
+      'genre': genre,
       'synopsis': synopsis,
-      'pdf_document_url': pdfDocumentUrl,
-      'payment_proof_url': paymentProofUrl,
+      'pdfDocumentUrl': pdfDocumentUrl,
       'status': status,
       'created_at': createdAt.toIso8601String(),
     };

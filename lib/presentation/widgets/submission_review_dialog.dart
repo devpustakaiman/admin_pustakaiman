@@ -25,8 +25,8 @@ class _SubmissionReviewDialogState extends State<SubmissionReviewDialog> {
   String _fullSynopsis = '';
   String _fullPdfUrl = '';
   String _fullTitle = '';
+  String _fullGenre = '';
   String _fullPhone = '';
-  String _fullPaymentProof = '';
   bool _isLoadingDetails = true;
 
   @override
@@ -36,38 +36,34 @@ class _SubmissionReviewDialogState extends State<SubmissionReviewDialog> {
     _fullSynopsis = widget.submission.synopsis;
     _fullPdfUrl = widget.submission.pdfDocumentUrl;
     _fullTitle = widget.submission.title;
+    _fullGenre = widget.submission.genre;
     _fullPhone = widget.submission.phone;
-    _fullPaymentProof = widget.submission.paymentProofUrl;
 
     _fetchFullDetails();
   }
 
   Future<void> _fetchFullDetails() async {
-    if (_fullSynopsis.isEmpty || _fullPdfUrl.isEmpty || _fullTitle.isEmpty || _fullPhone.isEmpty || _fullPaymentProof.isEmpty) {
+    if (_fullSynopsis.isEmpty || _fullPdfUrl.isEmpty) {
       try {
         final ds = Get.find<SupabaseRemoteDataSource>();
         final detail = await ds.getSubmissionById(widget.submission.id);
         if (detail != null && mounted) {
           setState(() {
             _fullSynopsis = detail['synopsis']?.toString() ?? _fullSynopsis;
-            _fullPdfUrl = detail['pdf_document_url']?.toString() ??
-                detail['pdfDocumentUrl']?.toString() ??
+            _fullPdfUrl = detail['pdfDocumentUrl']?.toString() ??
+                detail['pdf_document_url']?.toString() ??
                 detail['pdf_url']?.toString() ??
                 _fullPdfUrl;
             _fullTitle = detail['title']?.toString() ??
                 detail['book_title']?.toString() ??
                 detail['judul_naskah']?.toString() ??
                 _fullTitle;
-            _fullPhone = detail['phone']?.toString() ??
-                detail['whatsapp']?.toString() ??
+            _fullGenre = detail['genre']?.toString() ?? _fullGenre;
+            _fullPhone = detail['whatsapp']?.toString() ??
+                detail['phone']?.toString() ??
                 detail['no_wa']?.toString() ??
                 detail['phone_number']?.toString() ??
                 _fullPhone;
-            _fullPaymentProof = detail['payment_proof_url']?.toString() ??
-                detail['paymentProofUrl']?.toString() ??
-                detail['bukti_transfer_url']?.toString() ??
-                detail['bukti_transfer']?.toString() ??
-                _fullPaymentProof;
             _isLoadingDetails = false;
           });
           return;
@@ -220,42 +216,69 @@ class _SubmissionReviewDialogState extends State<SubmissionReviewDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Judul Naskah Card
-                    if (_fullTitle.isNotEmpty) ...[
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: AppTheme.primaryColor.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppTheme.primaryColor.withValues(alpha: 0.2)),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'JUDUL NASKAH',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: AppTheme.primaryColor,
-                                letterSpacing: 0.8,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              _fullTitle,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: AppTheme.textPrimary,
-                              ),
-                            ),
-                          ],
-                        ),
+                    // Judul Naskah & Genre Card
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppTheme.primaryColor.withValues(alpha: 0.05),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppTheme.primaryColor.withValues(alpha: 0.2)),
                       ),
-                      const SizedBox(height: 16),
-                    ],
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              const Text(
+                                'JUDUL NASKAH',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.primaryColor,
+                                  letterSpacing: 0.8,
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: Colors.indigo.withValues(alpha: 0.08),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(color: Colors.indigo.withValues(alpha: 0.2)),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(LucideIcons.tag, size: 12, color: Colors.indigo),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      'Genre: ${_fullGenre.isNotEmpty ? _fullGenre : '-'}',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.indigo,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            _fullTitle.isNotEmpty ? _fullTitle : '-',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
 
                     // Sender Info Card
                     Container(
@@ -322,22 +345,22 @@ class _SubmissionReviewDialogState extends State<SubmissionReviewDialog> {
                               ),
                             ],
                           ),
-                          if (_fullPhone.isNotEmpty) ...[
-                            const SizedBox(height: 12),
-                            const Divider(height: 1),
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                const Icon(LucideIcons.phoneCall, size: 14, color: Color(0xFF10B981)),
-                                const SizedBox(width: 6),
-                                const Text(
-                                  'WhatsApp: ',
-                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textSecondary),
-                                ),
-                                Text(
-                                  _fullPhone,
-                                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
-                                ),
+                          const SizedBox(height: 12),
+                          const Divider(height: 1),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              const Icon(LucideIcons.phoneCall, size: 14, color: Color(0xFF10B981)),
+                              const SizedBox(width: 6),
+                              const Text(
+                                'WhatsApp: ',
+                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textSecondary),
+                              ),
+                              Text(
+                                _fullPhone.isNotEmpty ? _fullPhone : '-',
+                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+                              ),
+                              if (_fullPhone.isNotEmpty) ...[
                                 const SizedBox(width: 10),
                                 InkWell(
                                   onTap: () => _openWhatsApp(_fullPhone),
@@ -362,8 +385,8 @@ class _SubmissionReviewDialogState extends State<SubmissionReviewDialog> {
                                   ),
                                 ),
                               ],
-                            ),
-                          ],
+                            ],
+                          ),
                         ],
                       ),
                     ),
