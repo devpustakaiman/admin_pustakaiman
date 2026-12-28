@@ -78,11 +78,60 @@ class _SubmissionReviewDialogState extends State<SubmissionReviewDialog> {
     }
   }
 
+  String _getDocumentPath(String url) {
+    final trimmed = url.trim();
+    if (trimmed.isEmpty) return '';
+    final uri = Uri.tryParse(trimmed);
+    if (uri != null && uri.path.isNotEmpty) {
+      return uri.path.toLowerCase();
+    }
+    return trimmed.split('?').first.split('#').first.toLowerCase();
+  }
+
+  bool _isWordDocument(String url) {
+    final path = _getDocumentPath(url);
+    return path.endsWith('.docx') || path.endsWith('.doc');
+  }
+
+  bool _isPdfDocument(String url) {
+    final path = _getDocumentPath(url);
+    return path.endsWith('.pdf');
+  }
+
+  String _getDocumentButtonLabel(String url) {
+    if (_isWordDocument(url)) return 'Naskah Word';
+    if (_isPdfDocument(url)) return 'Naskah PDF';
+    return 'File Naskah';
+  }
+
+  String _getDocumentDisplayTitle(String url) {
+    final path = _getDocumentPath(url);
+    if (path.endsWith('.docx')) return 'Berkas Naskah (.docx)';
+    if (path.endsWith('.doc')) return 'Berkas Naskah (.doc)';
+    if (path.endsWith('.pdf')) return 'Berkas Naskah (.pdf)';
+    return 'Berkas Naskah';
+  }
+
+  IconData _getDocumentButtonIcon(String url) {
+    if (_isWordDocument(url)) return LucideIcons.download;
+    return LucideIcons.externalLink;
+  }
+
+  Color _getDocumentAccentColor(String url) {
+    if (_isWordDocument(url)) return const Color(0xFF2563EB);
+    if (_isPdfDocument(url)) return Colors.redAccent;
+    return AppTheme.primaryColor;
+  }
+
   Future<void> _openUrl(String url) async {
     if (url.trim().isEmpty) return;
     try {
-      final uri = Uri.parse(url);
-      await launchUrl(uri, webOnlyWindowName: '_blank');
+      final uri = Uri.parse(url.trim());
+      await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+        webOnlyWindowName: '_blank',
+      );
     } catch (_) {}
   }
 
@@ -432,9 +481,9 @@ class _SubmissionReviewDialogState extends State<SubmissionReviewDialog> {
 
                     const SizedBox(height: 20),
 
-                    // PDF Attachment Section
+                    // Document Attachment Section
                     const Text(
-                      'Dokumen / Naskah PDF',
+                      'Dokumen / Berkas Naskah',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -442,60 +491,71 @@ class _SubmissionReviewDialogState extends State<SubmissionReviewDialog> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: AppTheme.inputFillColor,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppTheme.borderColor),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: Colors.redAccent.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: const Icon(LucideIcons.fileText, color: Colors.redAccent, size: 22),
+                    Builder(
+                      builder: (_) {
+                        final accentColor = _fullPdfUrl.isNotEmpty
+                            ? _getDocumentAccentColor(_fullPdfUrl)
+                            : AppTheme.textMuted;
+                        final buttonLabel = _getDocumentButtonLabel(_fullPdfUrl);
+                        return Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: AppTheme.inputFillColor,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: AppTheme.borderColor),
                           ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  _fullPdfUrl.isNotEmpty
-                                      ? 'Berkas Naskah (.pdf)'
-                                      : 'Tidak ada berkas PDF terlampir',
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppTheme.textPrimary,
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: accentColor.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Icon(LucideIcons.fileText, color: accentColor, size: 22),
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      _fullPdfUrl.isNotEmpty
+                                          ? _getDocumentDisplayTitle(_fullPdfUrl)
+                                          : 'Tidak ada berkas naskah terlampir',
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppTheme.textPrimary,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      _fullPdfUrl.isNotEmpty
+                                          ? 'Direct URL Supabase Storage'
+                                          : 'Pengirim tidak melampirkan berkas naskah',
+                                      style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (_fullPdfUrl.isNotEmpty)
+                                Tooltip(
+                                  message: 'Buka / Unduh $buttonLabel',
+                                  child: ElevatedButton.icon(
+                                    onPressed: () => _openUrl(_fullPdfUrl),
+                                    icon: Icon(_getDocumentButtonIcon(_fullPdfUrl), size: 15),
+                                    label: Text(buttonLabel),
+                                    style: ElevatedButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                                      textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                                    ),
                                   ),
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  _fullPdfUrl.isNotEmpty
-                                      ? 'Direct URL Supabase Storage'
-                                      : 'Pengirim tidak melampirkan berkas naskah',
-                                  style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
-                                ),
-                              ],
-                            ),
+                            ],
                           ),
-                          if (_fullPdfUrl.isNotEmpty)
-                            ElevatedButton.icon(
-                              onPressed: () => _openUrl(_fullPdfUrl),
-                              icon: const Icon(LucideIcons.externalLink, size: 15),
-                              label: const Text('Buka / Unduh PDF'),
-                              style: ElevatedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                                textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                              ),
-                            ),
-                        ],
-                      ),
+                        );
+                      },
                     ),
                   ],
                 ),

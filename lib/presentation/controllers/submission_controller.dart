@@ -163,9 +163,10 @@ class SubmissionController extends GetxController {
   Future<void> previewPdf(String url) async {
     if (url.trim().isEmpty) return;
     try {
-      final Uri uri = Uri.parse(url);
+      final Uri uri = Uri.parse(url.trim());
       await launchUrl(
         uri,
+        mode: LaunchMode.externalApplication,
         webOnlyWindowName: '_blank',
       );
     } catch (_) {}

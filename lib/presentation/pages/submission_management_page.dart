@@ -10,6 +10,44 @@ import '../widgets/submission_review_dialog.dart';
 class SubmissionManagementPage extends StatelessWidget {
   const SubmissionManagementPage({super.key});
 
+  String _getDocumentPath(String url) {
+    final trimmed = url.trim();
+    if (trimmed.isEmpty) return '';
+    final uri = Uri.tryParse(trimmed);
+    if (uri != null && uri.path.isNotEmpty) {
+      return uri.path.toLowerCase();
+    }
+    return trimmed.split('?').first.split('#').first.toLowerCase();
+  }
+
+  bool _isWordDocument(String url) {
+    final path = _getDocumentPath(url);
+    return path.endsWith('.docx') || path.endsWith('.doc');
+  }
+
+  bool _isPdfDocument(String url) {
+    final path = _getDocumentPath(url);
+    return path.endsWith('.pdf');
+  }
+
+  String _getDocumentButtonLabel(String url) {
+    if (_isWordDocument(url)) return 'Naskah Word';
+    if (_isPdfDocument(url)) return 'Naskah PDF';
+    return 'File Naskah';
+  }
+
+  IconData _getDocumentButtonIcon(String url) {
+    if (_isWordDocument(url)) return LucideIcons.download;
+    if (_isPdfDocument(url)) return LucideIcons.eye;
+    return LucideIcons.externalLink;
+  }
+
+  String _getDocumentTooltip(String url) {
+    if (_isWordDocument(url)) return 'Buka / Unduh Naskah Word';
+    if (_isPdfDocument(url)) return 'Buka Naskah PDF';
+    return 'Buka / Unduh File Naskah';
+  }
+
   String _formatDate(DateTime date) {
     final local = date.toLocal();
     final day = local.day.toString().padLeft(2, '0');
@@ -629,12 +667,20 @@ class SubmissionManagementPage extends StatelessWidget {
                           ),
                         ),
                         if (submission.pdfDocumentUrl.isNotEmpty)
-                          OutlinedButton.icon(
-                            onPressed: () => controller.previewPdf(
-                              submission.pdfDocumentUrl,
+                          Tooltip(
+                            message: _getDocumentTooltip(submission.pdfDocumentUrl),
+                            child: OutlinedButton.icon(
+                              onPressed: () => controller.previewPdf(
+                                submission.pdfDocumentUrl,
+                              ),
+                              icon: Icon(
+                                _getDocumentButtonIcon(submission.pdfDocumentUrl),
+                                size: 16,
+                              ),
+                              label: Text(
+                                _getDocumentButtonLabel(submission.pdfDocumentUrl),
+                              ),
                             ),
-                            icon: const Icon(LucideIcons.eye, size: 16),
-                            label: const Text('Naskah PDF'),
                           ),
                         IconButton(
                           icon: const Icon(LucideIcons.trash2, size: 18, color: Colors.redAccent),
